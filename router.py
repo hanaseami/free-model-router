@@ -99,6 +99,8 @@ def ask(prompt: str, model_override: str | None,
             p["base_url"] + "/chat/completions",
             data=body,
             headers={"Content-Type": "application/json",
+                     "Accept": "application/json",
+                     "User-Agent": "free-model-router/1.0 (+https://github.com/hanaseami/free-model-router)",
                      "Authorization": f"Bearer {key}"},
         )
         start = time.time()
