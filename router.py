@@ -43,20 +43,43 @@ def check() -> int:
     return 0
 
 
-def ask(prompt: str, model_override: str | None) -> int:
+def _error_detail(e: urllib.error.HTTPError, key: str) -> str:
+    """Short provider error message, with the key scrubbed out."""
+    try:
+        raw = e.read().decode("utf-8", "replace")
+    except Exception:
+        return ""
+    try:
+        msg = json.loads(raw).get("error", {}).get("message", "")
+    except Exception:
+        msg = raw
+    msg = " ".join(str(msg).split())[:200]
+    if key:
+        msg = msg.replace(key, "[key]")
+    return f" - {msg}" if msg else ""
+
+
+def ask(prompt: str, model_override: str | None,
+        provider: str | None = None) -> int:
     if model_override and not is_free_model(model_override):
         print(f"refused: '{model_override}' is not on the free allowlist; "
               "paid fallback is disabled", file=sys.stderr)
         return 2
     errors = []
-    for p in PROVIDERS:
+    providers = [p for p in PROVIDERS
+                 if provider is None or p["name"] == provider]
+    for p in providers:
         model = model_override or p["model"]
         if not is_free_model(model):
-            errors.append(f"{p['name']}: model not free, skipped")
+            err = f"{p['name']}: model not free, skipped"
+            print(f"[warn] {err}", file=sys.stderr)
+            errors.append(err)
             continue
         key = os.environ.get(p["key_env"])
         if not key:
-            errors.append(f"{p['name']}: {p['key_env']} not set")
+            err = f"{p['name']}: {p['key_env']} not set"
+            print(f"[warn] {err}", file=sys.stderr)
+            errors.append(err)
             continue
         body = json.dumps({
             "model": model,
@@ -78,9 +101,15 @@ def ask(prompt: str, model_override: str | None) -> int:
             print(text)
             return 0
         except urllib.error.HTTPError as e:
-            errors.append(f"{p['name']}: HTTP {e.code}")
+            err = f"{p['name']}: HTTP {e.code}{_error_detail(e, key)}"
+            print(f"[warn] {err} (trying next free provider)",
+                  file=sys.stderr)
+            errors.append(err)
         except Exception as e:  # timeout, DNS, bad JSON
-            errors.append(f"{p['name']}: {type(e).__name__}")
+            err = f"{p['name']}: {type(e).__name__}"
+            print(f"[warn] {err} (trying next free provider)",
+                  file=sys.stderr)
+            errors.append(err)
     print("all free providers failed: " + "; ".join(errors), file=sys.stderr)
     return 1
 
@@ -91,11 +120,13 @@ def main() -> int:
                     help="show provider/key presence, no network")
     ap.add_argument("--ask", metavar="PROMPT", help="ask the free models")
     ap.add_argument("--model", help="override model (free allowlist only)")
+    ap.add_argument("--provider", choices=[p["name"] for p in PROVIDERS],
+                    help="test only this provider")
     args = ap.parse_args()
     if args.check:
         return check()
     if args.ask:
-        return ask(args.ask, args.model)
+        return ask(args.ask, args.model, args.provider)
     ap.print_help()
     return 0
 

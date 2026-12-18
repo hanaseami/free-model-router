@@ -48,7 +48,12 @@ export AGNES_API_KEY="your-free-key"        # optional second provider
 python3 router.py --check                   # dry run, no network
 python3 router.py --ask "Explain DNS in one sentence."
 python3 router.py --ask "Hello" --model some-model:free
+python3 router.py --ask "Say OK" --provider openrouter   # test one provider
 ```
+
+If a provider fails, the router prints a `[warn]` line with the HTTP status
+and the provider's short error message (key scrubbed out) before trying the
+next free provider — failures are never silent.
 
 ## Providers
 

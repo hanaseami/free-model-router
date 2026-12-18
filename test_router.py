@@ -16,6 +16,9 @@ class AllowlistTests(unittest.TestCase):
     def test_ask_refuses_paid_before_network(self):
         self.assertEqual(router.ask("hi", "gpt-5"), 2)
 
+    def test_provider_filter_still_refuses_paid(self):
+        self.assertEqual(router.ask("hi", "gpt-5", "openrouter"), 2)
+
     def test_check_is_dry_run(self):
         self.assertEqual(router.check(), 0)
 
