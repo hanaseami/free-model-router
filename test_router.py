@@ -7,7 +7,9 @@ class AllowlistTests(unittest.TestCase):
     def test_free_models_allowed(self):
         self.assertTrue(router.is_free_model("openrouter/free"))
         self.assertTrue(router.is_free_model("agnes-3.0-flash"))
+        self.assertTrue(router.is_free_model("openai/gpt-oss-120b"))
         self.assertTrue(router.is_free_model("some/model:free"))
+        self.assertTrue(router.is_free_model("openai/gpt-oss-120b"))
 
     def test_paid_models_refused(self):
         for model in ["gpt-5", "claude-sonnet", "some/model", ""]:

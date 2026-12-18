@@ -11,12 +11,14 @@ when free quota is exhausted.
 ## How it works
 
 1. Try **OpenRouter** `openrouter/free` (OpenRouter picks a free model).
-2. If rate-limited or down, try **Agnes** `agnes-3.0-flash`.
-3. If both fail, stop and report. No paid fallback.
+2. If rate-limited or down, try **Groq** `openai/gpt-oss-120b` (free plan).
+3. Then try **Agnes** `agnes-3.0-flash`.
+4. If all fail, stop and report. No paid fallback.
 
 ```
 $ python3 router.py --check
 openrouter: model=openrouter/free key_env=OPENROUTER_API_KEY present=no
+groq: model=openai/gpt-oss-120b key_env=GROQ_API_KEY present=no
 agnes: model=agnes-3.0-flash key_env=AGNES_API_KEY present=no
 dry-run only: no network call made, no key value shown
 
@@ -27,8 +29,9 @@ refused: 'gpt-5' is not on the free allowlist; paid fallback is disabled
 ## Safety rules
 
 - **Allowlist only.** A model must be `openrouter/free`, end with `:free`,
-  or be `agnes-3.0-flash`. Anything else is refused before any network call.
-- **Keys from environment variables only** (`OPENROUTER_API_KEY`,
+  or be `agnes-3.0-flash` / Groq free-plan `openai/gpt-oss-120b`
+  (only safe with no payment method on the Groq account). Anything else is refused before any network call.
+- **Keys from environment variables only** (`OPENROUTER_API_KEY`, `GROQ_API_KEY`,
   `AGNES_API_KEY`). Keys are never printed, logged, or stored in this repo.
 - **No paid fallback.** HTTP 402/429 marks a provider exhausted; the router
   tries the next free provider, then stops.
@@ -60,7 +63,8 @@ next free provider — failures are never silent.
 | Order | Provider | Model | Notes |
 |---|---|---|---|
 | 1 | [OpenRouter](https://openrouter.ai) | `openrouter/free` | Free models; daily request cap depends on account (50/day tested 2026-12-13) |
-| 2 | [Agnes AI](https://agnes-ai.com) | `agnes-3.0-flash` | $0 trial model when checked 2026-12-18; cap may change |
+| 2 | [Groq](https://groq.com) | `openai/gpt-oss-120b` | Free plan, no card: 100 requests/day when checked 2026-12-18 |
+| 3 | [Agnes AI](https://agnes-ai.com) | `agnes-3.0-flash` | $0 trial model when checked 2026-12-18; cap may change |
 
 Free tiers change often. A model that stops being free must be removed
 from the allowlist — that is the point of the allowlist.
@@ -76,7 +80,8 @@ They make no network calls and need no keys.
 
 ## Roadmap
 
-- [ ] Optional Groq / Google AI Studio free providers (same allowlist rules)
+- [x] Groq free provider (same allowlist rules)
+- [ ] Optional Google AI Studio free provider
 - [ ] Daily check that listed free models are still free
 - [ ] Usage log: time, provider, model, status — never prompts or keys
 

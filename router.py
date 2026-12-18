@@ -20,6 +20,14 @@ PROVIDERS = [
         "key_env": "OPENROUTER_API_KEY",
     },
     {
+        # Free plan only: never add a payment method to this account,
+        # or this model becomes paid. Separate key, easy to delete.
+        "name": "groq",
+        "base_url": "https://api.groq.com/openai/v1",
+        "model": "openai/gpt-oss-120b",
+        "key_env": "GROQ_API_KEY",
+    },
+    {
         "name": "agnes",
         "base_url": "https://apihub.agnes-ai.com/v1",
         "model": "agnes-3.0-flash",
@@ -27,7 +35,8 @@ PROVIDERS = [
     },
 ]
 
-FREE_EXACT = {"openrouter/free", "agnes-3.0-flash"}
+FREE_EXACT = {"openrouter/free", "agnes-3.0-flash",
+              "openai/gpt-oss-120b"}  # groq free plan only, no card on file
 
 
 def is_free_model(model: str) -> bool:
