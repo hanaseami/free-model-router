@@ -12,13 +12,15 @@ when free quota is exhausted.
 
 1. Try **OpenRouter** `openrouter/free` (OpenRouter picks a free model).
 2. If rate-limited or down, try **Groq** `openai/gpt-oss-120b` (free plan).
-3. Then try **Agnes** `agnes-3.0-flash`.
-4. If all fail, stop and report. No paid fallback.
+3. Then try **SambaNova** `gpt-oss-120b` (Free Tier, no payment method linked).
+4. Then try **Agnes** `agnes-3.0-flash`.
+5. If all fail, stop and report. No paid fallback.
 
 ```
 $ python3 router.py --check
 openrouter: model=openrouter/free key_env=OPENROUTER_API_KEY present=no
 groq: model=openai/gpt-oss-120b key_env=GROQ_API_KEY present=no
+sambanova: model=gpt-oss-120b key_env=SAMBANOVA_API_KEY present=no
 agnes: model=agnes-3.0-flash key_env=AGNES_API_KEY present=no
 dry-run only: no network call made, no key value shown
 
@@ -32,7 +34,7 @@ refused: 'gpt-5' is not on the free allowlist; paid fallback is disabled
   or be `agnes-3.0-flash` / Groq free-plan `openai/gpt-oss-120b`
   (only safe with no payment method on the Groq account). Anything else is refused before any network call.
 - **Keys from environment variables only** (`OPENROUTER_API_KEY`, `GROQ_API_KEY`,
-  `AGNES_API_KEY`). Keys are never printed, logged, or stored in this repo.
+  `SAMBANOVA_API_KEY`, `AGNES_API_KEY`). Keys are never printed, logged, or stored in this repo.
 - **No paid fallback.** HTTP 402/429 marks a provider exhausted; the router
   tries the next free provider, then stops.
 - **No quota evasion.** One retry per provider per request, no multi-account
@@ -64,7 +66,8 @@ next free provider — failures are never silent.
 |---|---|---|---|
 | 1 | [OpenRouter](https://openrouter.ai) | `openrouter/free` | Free models; daily request cap depends on account (50/day tested 2026-12-13) |
 | 2 | [Groq](https://groq.com) | `openai/gpt-oss-120b` | Free plan, no card: 100 requests/day when checked 2026-12-18 |
-| 3 | [Agnes AI](https://agnes-ai.com) | `agnes-3.0-flash` | $0 trial model when checked 2026-12-18; cap may change |
+| 3 | [SambaNova](https://cloud.sambanova.ai) | `gpt-oss-120b` | Free Tier, no payment method linked: 20 requests/day and 200,000 tokens/day per model when checked 2026-12-19 |
+| 4 | [Agnes AI](https://agnes-ai.com) | `agnes-3.0-flash` | $0 trial model when checked 2026-12-18; cap may change |
 
 Free tiers change often. A model that stops being free must be removed
 from the allowlist — that is the point of the allowlist.
