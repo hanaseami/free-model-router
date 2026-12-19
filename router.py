@@ -28,6 +28,14 @@ PROVIDERS = [
         "key_env": "GROQ_API_KEY",
     },
     {
+        # Free Tier only: never link a payment method to this account,
+        # or this model becomes paid. Separate key, easy to delete.
+        "name": "sambanova",
+        "base_url": "https://api.sambanova.ai/v1",
+        "model": "gpt-oss-120b",
+        "key_env": "SAMBANOVA_API_KEY",
+    },
+    {
         "name": "agnes",
         "base_url": "https://apihub.agnes-ai.com/v1",
         "model": "agnes-3.0-flash",
@@ -36,7 +44,8 @@ PROVIDERS = [
 ]
 
 FREE_EXACT = {"openrouter/free", "agnes-3.0-flash",
-              "openai/gpt-oss-120b"}  # groq free plan only, no card on file
+              "openai/gpt-oss-120b",  # groq free plan only, no card on file
+              "gpt-oss-120b"}  # sambanova free tier only, no payment linked
 
 
 def is_free_model(model: str) -> bool:
